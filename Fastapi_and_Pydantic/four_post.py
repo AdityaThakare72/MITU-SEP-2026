@@ -12,14 +12,14 @@ app = FastAPI()
 
 # helper function to load the data
 def load_data():
-    with open('FastAPI/trainers_db.json', 'r') as f:
+    with open('Fastapi_and_Pydantic/trainers_db.json', 'r') as f:
         data = json.load(f)
 
     return data
 
 # helper function to save/add data
 def save_data(data):
-    with open('FastAPI/trainers_db.json', 'w') as f:
+    with open('Fastapi_and_Pydantic/trainers_db.json', 'w') as f:
         json.dump(data, f, indent= 4)  # dumping into f
 
 # pydantic model for validating the data
@@ -37,13 +37,13 @@ class Trainer(BaseModel):
 
     level: Annotated[int, Field(..., ge= 0, lt = 101, description= "level of the trainer in beetween 0 to 101")]
 
-    pokedex: Annotated[List[str], Field(...,max_length= 10, description= "pokemons owned by the trainer, max can be 10")]
+    skills: Annotated[List[str], Field(...,max_length= 10, description= "skills owned by the trainer, max can be 10")]
 
 
 # home endpoint
 @app.get('/')
 def hello():
-    return {'message': "pokemon trainers info API"}
+    return {'message': "trainers info API"}
 
 
 @app.get('/about')
@@ -63,7 +63,7 @@ def create_trainer(trainer_info: Trainer):   # here the data will of json type i
 
 
     # new trainer add in database
-    data[trainer_info.id] = trainer_info.model_dump(exclude= ['id'])  # model_dump converts the pydantic object to dict.
+    data[trainer_info.id] = trainer_info.model_dump(exclude= {'id'})  # model_dump converts the pydantic object to dict.
     # also excluding the id because of the format of the data we have ==> so we will have a dict called data with keys as id and then values as the dict of remaining data
 
     # save the above dict as the json file
