@@ -21,14 +21,14 @@ app = FastAPI()
 
 # helper function to load the data
 def load_data():
-    with open('FastAPI/trainers_db.json', 'r') as f:
+    with open('Fastapi_and_Pydantic/trainers_db.json', 'r') as f:
         data = json.load(f)
 
     return data
 
 # helper function to save/add data
 def save_data(data):
-    with open('FastAPI/trainers_db.json', 'w') as f:
+    with open('Fastapi_and_Pydantic/trainers_db.json', 'w') as f:
         json.dump(data, f, indent= 4)  # dumping into f
 
 # pydantic model for validating the data
@@ -40,13 +40,13 @@ class Trainer(BaseModel):
     # The ... means this field is strictly REQUIRED. It has no default value, and the user cannot skip it.
     # NOTE: Because you are using modern Pydantic with Annotated, the framework has actually become much smarter. In the newest versions, if you leave the first argument completely empty, Pydantic automatically assumes it is required!
 
-    name: Annotated[str, Field(..., max_length= 50, description= "name of the trainer less than 50 char")]
+    name: Annotated[str, Field(max_length= 50, description= "name of the trainer less than 50 char")]
 
-    region: Annotated[str, Field(..., max_length= 15, description= "region of the trainer")]
+    region: Annotated[str, Field(max_length= 15, description= "region of the trainer")]
 
-    level: Annotated[int, Field(..., ge= 0, lt = 101, description= "level of the trainer in beetween 0 to 101")]
+    level: Annotated[int, Field( ge= 0, lt = 101, description= "level of the trainer in beetween 0 to 101")]
 
-    pokedex: Annotated[List[str], Field(...,max_length= 10, description= "pokemons owned by the trainer, max can be 10")]
+    skills: Annotated[List[str], Field(max_length= 10, description= "pokemons owned by the trainer, max can be 10")]
 
 
 # home endpoint
@@ -85,11 +85,11 @@ def create_trainer(trainer_info: Trainer):   # here the data will of json type i
 
 class TrainerUpdate(BaseModel):
 
-    id: Annotated[Optional[str], Field(default=None)]
+    # id: Annotated[Optional[str], Field(default=None)]
     name: Annotated[Optional[str], Field(default=None)]
     region: Annotated[Optional[str], Field(default=None)]
     level: Annotated[Optional[int], Field(default=None, ge = 0, lt = 101)]
-    pokedex: Annotated[Optional[List[str]], Field(default=None)]
+    skills: Annotated[Optional[List[str]], Field(default=None)]
 
 
 
@@ -111,7 +111,7 @@ def update_trainer(trainer_id: str, trainer_update_content: TrainerUpdate):
 
     # convert the pydantic object into dict as well
 
-    trainer_info_to_update = trainer_update_content.model_dump(exclude_unset = True) # will only have the fields which are required to be changed and not all of them
+    trainer_info_to_update = trainer_update_content.model_dump(exclude_unset = True, exclude_none= True) # will only have the fields which are required to be changed and not all of them
 
     # using for loop update
     for key, val in trainer_info_to_update.items():
